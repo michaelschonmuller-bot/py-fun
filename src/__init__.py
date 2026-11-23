@@ -4,3 +4,4 @@
 # viewed as 'exports' of this package.
 
 from .main import main
+from .collections.collection import Collection
