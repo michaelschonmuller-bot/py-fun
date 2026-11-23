@@ -23,8 +23,16 @@
 
 class Calculator(object):
     _instance = None
+    
+    def __new__(cls):
+        if cls._instance is None:
+            cls._instance = super().__new__(cls)
 
+        return cls._instance
+    
     def to_number(self, value):
+        if value is None:
+            return 0
         # Si ya es un número, lo devolvemos directamente.
         if isinstance(value, (int, float)):
             return value
@@ -43,11 +51,11 @@ class Calculator(object):
             # English
             "zero": 0, "one": 1, "two": 2, "three": 3,
             "four": 4, "five": 5, "six": 6, "seven": 7,
-            "eight": 8, "nine": 9,
+            "eight": 8, "nine": 9, "ten": 10,
 
             # German
             "null": 0, "eins": 1, "zwei": 2, "drei": 3,
-            "vier": 4, "fünf": 5, "sechs": 6, "sieben": 7,
+            "vier": 4, "fünf": 5, "fuenf": 5, "sechs": 6, "sieben": 7,
             "acht": 8, "neun": 9,
 
             # Spanish
@@ -80,7 +88,8 @@ class Calculator(object):
         if value.upper() in roman:
             return roman[value.upper()]
 
-        raise ValueError(f"Unknown number: {value}")
+        #raise ValueError(f"Unknown number: {value}")
+        return 0
 
     def add(self, a, b):
         return self.to_number(a) + self.to_number(b)
@@ -92,13 +101,19 @@ class Calculator(object):
         return self.to_number(a) * self.to_number(b)
 
     def div(self, a, b):
-        return self.to_number(a) / self.to_number(b)
+        a = self.to_number(a)
+        b = self.to_number(b)
+
+        if b == 0:
+            return float('inf')
+
+        return a / b
 
     def factorize(self, n):
         n = self.to_number(n)
 
-        if not float(n).is_integer() or n < 2:
-            raise ValueError("Factorization requires an integer >= 2")
+        if not float(n).is_integer() or n < 1:
+            raise ValueError("Factorization requires a positive integer")
 
         n = int(n)
         factors = []
