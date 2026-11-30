@@ -33,7 +33,13 @@ class Recursion:
         4. Combine the result for the sub-problem with the first number `n1`: `return n1 + sum(r)`.
         """
         # your code
-        return 0
+        if not _numbers:
+            return 0
+
+        n1 = _numbers[0]
+        r = _numbers[1:]
+
+        return n1 + self.sum(r)
 
 
     def fib(self, _n) -> int:
@@ -43,7 +49,10 @@ class Recursion:
         - output: 21
         """
         # your code
-        return 0
+        if _n <= 1:
+            return _n
+
+        return self.fib(_n - 1) + self.fib(_n - 2)
 
 
     def fib_memo(self, _n, memo=None) -> int:
@@ -53,7 +62,19 @@ class Recursion:
         - output: 21
         """
         # your code
-        return 0
+        if memo is None:
+            memo = {}
+
+        if _n <= 1:
+            return _n
+
+        if _n not in memo:
+            memo[_n] = (
+                self.fib_memo(_n - 1, memo)
+                + self.fib_memo(_n - 2, memo)
+            )
+
+        return memo[_n]
 
 
     def fib_gen(self, _n):
@@ -66,7 +87,15 @@ class Recursion:
         .. code-block::  [0, 1, 1, 2, 3, 5, 8, 13, 21, 34, 55, 89, 144, 233, 377, 610, 987])
         """
         # your code
-        yield ([], [])
+        numbers = list(range(_n + 1))
+        memo = {}
+
+        values = [
+            self.fib_memo(n, memo)
+            for n in numbers
+        ]
+
+        yield (numbers, values)
 
 
     def perm(self, _numbers) -> list:
@@ -76,7 +105,19 @@ class Recursion:
         - output: [[1, 2, 3], [1, 3, 2], [2, 1, 3], [2, 3, 1], [3, 1, 2], [3, 2, 1]]
         """
         # your code
-        return []
+        if not _numbers:
+            return [[]]
+
+        result = []
+
+        for i in range(len(_numbers)):
+            n1 = _numbers[i]
+            r = _numbers[:i] + _numbers[i + 1:]
+
+            for p in self.perm(r):
+                result.append([n1] + p)
+
+        return result
 
 
     def pset(self, _numbers) -> list:
@@ -86,7 +127,17 @@ class Recursion:
         - output: powerset, [[], [1], [2], [1, 2], [3], [1, 3], [2, 3], [1, 2, 3]]
         """
         # your code
-        return []
+        if not _numbers:
+            return [[]]
+
+        n1 = _numbers[-1]
+        r = _numbers[:-1]
+
+        subsets = self.pset(r)
+
+        return subsets + [
+            s + [n1] for s in subsets
+        ]
 
 
     def find(self, _numbers, match_func) -> list:
@@ -94,7 +145,16 @@ class Recursion:
         Return list of elements n for which match_func(n) evaluates True.
         """
         # your code
-        return []
+        if not _numbers:
+            return []
+
+        n1 = _numbers[0]
+        r = _numbers[1:]
+
+        if match_func(n1):
+            return [n1] + self.find(r, match_func)
+
+        return self.find(r, match_func)
 
 
     def find_adjacent(self, pair, _numbers, _i=0) -> list:
@@ -102,7 +162,17 @@ class Recursion:
         Return list of indexes of adjacent numbers in _numbers.
         """
         # your code
-        return []
+        if _i >= len(_numbers) - 1:
+            return []
+
+        if _numbers[_i:_i + 2] == list(pair):
+            return [_i] + self.find_adjacent(
+                pair, _numbers, _i + 1
+            )
+
+        return self.find_adjacent(
+            pair, _numbers, _i + 1
+        )
 
 
     def find_pairs(self, n, _numbers) -> list:
@@ -111,7 +181,21 @@ class Recursion:
         any pair, any order, no duplicates.
         """
         # your code
-        return []
+        if len(_numbers) < 2:
+            return []
+
+        n1 = _numbers[0]
+        r = _numbers[1:]
+
+        result = self.find_pairs(n, r)
+
+        if n - n1 in r:
+            pair = sorted([n1, n - n1])
+
+            if pair not in result:
+                result.append(pair)
+
+        return result
 
 
     def find_all_sums(self, n, _numbers) -> list:
@@ -120,4 +204,29 @@ class Recursion:
         (any pair, any order, no duplicates).
         """
         # your code
-        return []
+        numbers = sorted(_numbers)
+        result = []
+
+        def search(target, start, current):
+            if target == 0:
+                if current:
+                    result.append(current)
+                return
+
+            for i in range(start, len(numbers)):
+
+                if i > start and numbers[i] == numbers[i - 1]:
+                    continue
+
+                if numbers[i] > target:
+                    break
+
+                search(
+                    target - numbers[i],
+                    i + 1,
+                    current + [numbers[i]]
+                )
+
+        search(n, 0, [])
+
+        return sorted(result, key=lambda x: (len(x), x))
